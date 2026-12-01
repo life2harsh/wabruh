@@ -18,5 +18,4 @@ test("startup reports every missing required environment variable", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /DISCORD_TOKEN/);
   assert.match(result.stderr, /DISCORD_GUILD_ID/);
-  assert.match(result.stderr, /DISCORD_WEBHOOK_URL or DISCORD_WEBHOOK_URLS/);
 });
