@@ -125,9 +125,11 @@ DISCORD_WEBHOOK_URLS={"111111111111111111":"https://discord.com/api/webhooks/111
 ```
 
 Both values must be valid JSON, with double quotes around every ID and URL.
-Every Discord channel used by `BRIDGE_MAP` must have an entry in
-`DISCORD_WEBHOOK_URLS`. Start the bridge again with `npm start`. A successful
-startup prints both connection messages:
+Each Discord channel needs an entry in `DISCORD_WEBHOOK_URLS` to receive
+WhatsApp messages. A missing entry disables WhatsApp-to-Discord forwarding only
+for that pair; the application and other pairs continue running. Start the
+bridge again with `npm start`. A successful startup prints both connection
+messages:
 
 ```text
 WhatsApp connected
@@ -162,8 +164,9 @@ sudo systemctl reload osdc-wa
 sudo journalctl -u osdc-wa -n 20 --no-pager
 ```
 
-The reload keeps the current configuration if the JSON is invalid or a mapped
-channel has no webhook configured.
+The reload keeps the current configuration if the JSON is invalid. A mapped
+channel with no webhook configured only stops forwarding WhatsApp messages to
+that channel.
 
 ### Private administration panel
 

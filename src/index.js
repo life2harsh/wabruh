@@ -33,6 +33,7 @@ const { createDiscordMessageHandler } = require("./discord-to-whatsapp");
 const { createControlServer, listenOnSocket } = require("./control-server");
 const { createMessageActionHandlers } = require("./helpers/message-actions");
 const { createMessageMap } = require("./helpers/message-map");
+const { createDiscordWebhooks } = require("./helpers/webhooks");
 const { createWhatsAppMessageHandler } = require("./whatsapp-to-discord");
 
 const discord = new DiscordClient({
@@ -77,18 +78,15 @@ function getBridgeConfig() {
 }
 
 function applyBridgeConfig({ bridgeMap, webhookUrls, fallbackWebhookUrl }) {
-  const nextWebhooks = new Map();
-  const nextWebhookIds = new Set();
-
-  for (const channelId of new Set(Object.values(bridgeMap))) {
-    const url = webhookUrls[channelId] || fallbackWebhookUrl;
-    if (!url) {
-      throw new Error(`No Discord webhook configured for channel ${channelId}`);
-    }
-    const webhook = new WebhookClient({ url });
-    nextWebhooks.set(channelId, webhook);
-    if (webhook.id) nextWebhookIds.add(webhook.id);
-  }
+  const nextWebhooks = createDiscordWebhooks({
+    channelIds: Object.values(bridgeMap),
+    webhookUrls: new Map(Object.entries(webhookUrls)),
+    fallbackUrl: fallbackWebhookUrl,
+    createWebhook: (url) => new WebhookClient({ url }),
+  });
+  const nextWebhookIds = new Set(
+    [...nextWebhooks.values()].map((webhook) => webhook.id).filter(Boolean)
+  );
 
   whatsappToDiscord.clear();
   for (const [chatId, channelId] of Object.entries(bridgeMap)) {
