@@ -1,0 +1,43 @@
+[Unit]
+Description=Private OSdc bridge administration panel
+Requires=osdc-wa.service
+After=network-online.target wg-quick@wg0.service osdc-wa.service
+
+[Service]
+Type=simple
+User=osdc-admin
+Group=osdc-admin
+SupplementaryGroups=osdc-wa-control
+WorkingDirectory=/opt/osdc-wa-admin
+Environment=ADMIN_HOST=10.8.0.1
+Environment=ADMIN_PORT=8787
+Environment=ADMIN_ORIGIN=https://jha.jpoop.in,http://10.8.0.1:8787
+Environment=CONTROL_SOCKET_PATH=/run/osdc-wa/control.sock
+Environment=STATE_DIRECTORY=/var/lib/osdc-wa-admin
+Environment=SIRI_LOG_PATH=/var/log/siri/siri.log
+ExecStart=/usr/bin/node /opt/osdc-wa-admin/server.js
+Restart=on-failure
+RestartSec=5
+StateDirectory=osdc-wa-admin
+StateDirectoryMode=0700
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectSystem=strict
+RemoveIPC=true
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

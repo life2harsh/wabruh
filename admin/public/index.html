@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Bridge Control</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section id="auth-view" class="auth-panel" hidden>
+        <div class="brand-mark" aria-hidden="true">↔</div>
+        <p class="eyebrow">PRIVATE CONTROL PLANE</p>
+        <h1 id="auth-title">Unlock Bridge Control</h1>
+        <p id="auth-copy" class="muted">
+          Sign in to manage your WhatsApp and Discord routes.
+        </p>
+        <form id="auth-form">
+          <label for="password">Admin password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            minlength="16"
+            autocomplete="current-password"
+            required
+          />
+          <button id="auth-submit" class="button primary" type="submit">
+            Sign in
+          </button>
+        </form>
+        <p id="auth-error" class="error" role="alert"></p>
+        <p class="network-note">Available only over WireGuard · 10.8.0.1</p>
+      </section>
+
+      <section id="dashboard" hidden>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">OSDC WA</p>
+            <h1>Bridge Control</h1>
+          </div>
+          <div class="header-actions">
+            <button id="refresh" class="button secondary" type="button">
+              Refresh
+            </button>
+            <button id="logout" class="button ghost" type="button">
+              Sign out
+            </button>
+          </div>
+        </header>
+
+        <section class="status-grid" aria-label="Bridge status">
+          <article class="metric">
+            <span id="whatsapp-dot" class="status-dot"></span>
+            <div>
+              <p>WhatsApp</p>
+              <strong id="whatsapp-status">Checking</strong>
+            </div>
+          </article>
+          <article class="metric">
+            <span id="discord-dot" class="status-dot"></span>
+            <div>
+              <p>Discord</p>
+              <strong id="discord-status">Checking</strong>
+            </div>
+          </article>
+          <article class="metric">
+            <div>
+              <p>Active routes</p>
+              <strong id="mapping-count">—</strong>
+            </div>
+          </article>
+          <article class="metric">
+            <div>
+              <p>Available groups</p>
+              <strong id="group-count">—</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="workspace">
+          <div class="section-heading">
+            <div>
+              <h2>Connected groups</h2>
+              <p>Messages flow both ways for every active route.</p>
+            </div>
+            <button id="open-add" class="button primary" type="button">
+              Connect group
+            </button>
+          </div>
+
+          <div id="state-error" class="notice error-notice" role="alert" hidden>
+            <span id="state-error-copy"></span>
+            <button id="retry" class="button secondary" type="button">Retry</button>
+          </div>
+
+          <div id="loading" class="loading-state">Loading bridge state…</div>
+
+          <div id="empty" class="empty-state" hidden>
+            <strong>No groups connected</strong>
+            <p>Connect a WhatsApp group to a Discord channel to start relaying.</p>
+            <button id="empty-add" class="button primary" type="button">
+              Connect first group
+            </button>
+          </div>
+
+          <div id="mapping-list" class="mapping-list" hidden></div>
+        </section>
+
+        <section class="workspace" aria-labelledby="logs-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="logs-title">Siri logs</h2>
+              <p id="logs-status">Connecting…</p>
+            </div>
+            <div class="log-controls">
+              <select id="log-level" aria-label="Minimum level">
+                <option value="debug">All levels</option>
+                <option value="info" selected>Info and up</option>
+                <option value="warning">Warnings and errors</option>
+                <option value="error">Errors only</option>
+              </select>
+              <input id="log-search" type="search" placeholder="Filter" aria-label="Filter logs" />
+              <button id="log-pause" class="button secondary" type="button">Pause</button>
+              <button id="log-clear" class="button ghost" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="log-view" class="log-view" role="log" aria-live="off">
+            <p id="log-empty" class="log-empty">Waiting for siri to say something…</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="mapping-dialog">
+      <form id="mapping-form" method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">NEW ROUTE</p>
+            <h2>Connect a group</h2>
+          </div>
+          <button id="close-dialog" class="icon-button" type="button" aria-label="Close">×</button>
+        </div>
+
+        <label for="group-select">WhatsApp group</label>
+        <select id="group-select" required></select>
+
+        <label for="channel-select">Discord channel</label>
+        <select id="channel-select" required></select>
+
+        <p class="form-note">
+          A dedicated Discord webhook is created automatically. Its URL stays on the server.
+        </p>
+        <p id="mapping-error" class="error" role="alert"></p>
+
+        <div class="dialog-actions">
+          <button id="cancel-dialog" class="button secondary" type="button">Cancel</button>
+          <button id="save-mapping" class="button primary" type="submit">Connect group</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

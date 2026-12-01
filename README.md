@@ -152,6 +152,35 @@ from Discord therefore replaces the previous one.
 
 ## Running continuously
 
+When running under the included systemd unit, you can add or remove bridge
+groups without restarting the WhatsApp or Discord connections. Edit `BRIDGE_MAP`
+and any matching webhook entry in `.env`, then reload the service:
+
+```bash
+sudo systemctl reload osdc-wa
+sudo journalctl -u osdc-wa -n 20 --no-pager
+```
+
+The reload keeps the current configuration if the JSON is invalid or a mapped
+channel has no webhook configured.
+
+### Private administration panel
+
+The optional administration panel is designed for a single owner and listens
+only on the WireGuard address configured in `osdc-wa-admin.service`. It never
+returns the Discord token, webhook URLs, or WhatsApp credentials to the browser.
+
+After installing and starting both included systemd units, connect WireGuard and
+open `http://10.8.0.1:8787`. The first visit asks you to create an admin password
+of at least 16 characters. From there you can inspect available WhatsApp groups
+and Discord channels, add one-to-one routes, and remove routes without restarting
+either client connection. New Discord webhooks are created by the bot and stored
+server-side in `bridge-config.json`.
+
+The bot needs **Manage Webhooks** in every channel selected through the panel.
+The panel deliberately binds to the VPN interface rather than nginx or a public
+port; HTTP traffic remains inside the encrypted WireGuard tunnel.
+
 For a server, use a process manager so the bridge restarts after a crash or
 reboot. One option is [PM2](https://pm2.keymetrics.io/):
 
@@ -204,4 +233,3 @@ QR code. Deleting this directory intentionally removes the saved session.
 
 Message relationships are held in memory and only exist for messages observed
 during the current process run. Restarting the service clears them.
-
